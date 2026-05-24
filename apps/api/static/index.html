@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>PetMate - 宠伴 AI 管家</title>
+    <link rel="stylesheet" href="/static/style.css?v=2.1">
+    <script src="/static/marked.min.js?v=2.1"></script>
+</head>
+<body>
+    <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+    
+    <div class="app-container">
+        <!-- 侧边栏 -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>🐾 我的宠物</h2>
+            </div>
+            <div class="sidebar-actions">
+                <button class="sidebar-btn" onclick="sendQuick('📸 拍照识别宠物')">
+                    + 📸 拍照添加宠物
+                </button>
+            </div>
+            <div class="pet-list" id="petList">
+                <div class="pet-card" onclick="sendQuick('查看柴米的档案')">
+                    <div class="avatar">🐱</div>
+                    <div class="name">柴米</div>
+                    <div class="info">英国短毛猫 · 4.5kg</div>
+                    <div class="tags">
+                        <span class="tag">温顺</span>
+                        <span class="tag">爱撒娇</span>
+                    </div>
+                </div>
+                <div class="pet-card" onclick="sendQuick('查看旺财的档案')">
+                    <div class="avatar">🐶</div>
+                    <div class="name">旺财</div>
+                    <div class="info">柯基 · 12.5kg</div>
+                    <div class="tags">
+                        <span class="tag">活泼</span>
+                        <span class="tag">贪吃</span>
+                    </div>
+                </div>
+            </div>
+            <div class="reminder-section" id="reminderSection">
+                <h3>🔔 提醒</h3>
+            </div>
+        </aside>
+        
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <div class="header">
+                <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+                <div class="header-info">
+                    <h1>PetMate</h1>
+                    <div class="subtitle" id="userLabel">AI 宠物管家 · 让养宠更轻松</div>
+                </div>
+                <div class="header-actions">
+                    <button class="header-icon-btn" onclick="showUserSwitcher()" title="切换用户" id="userSwitchBtn">👤</button>
+                    <button class="header-icon-btn" onclick="toggleTheme()" title="切换主题">🌓</button>
+                    <button class="header-icon-btn" onclick="uploadImage()" title="上传图片">📷</button>
+                </div>
+            </div>
+            
+            <div class="chat-area" id="chatArea">
+                <div class="message assistant">
+                    <div class="msg-avatar">🐱</div>
+                    <div class="bubble">
+                        你好！我是 PetMate，您的 AI 宠物管家 🐾<br><br>我可以帮您：<br>• 📋 查看和管理宠物档案<br>• 🏠 预约上门照护服务<br>• 🗺️ 推荐宠物友好地点<br>• 📅 规划人宠同行行程<br>• 🚕 预约宠物打车<br>• 🛒 订购宠物用品<br>• ✂️ 预约美容服务<br>• 🏥 宠物医疗咨询<br><br>有什么可以帮您的吗？</div>
+                </div>
+            </div>
+            
+            <!-- 快捷回复气泡 -->
+            <div class="quick-actions" id="quickActions">
+                <button class="quick-btn" onclick="sendQuick('查看我的宠物')">📋 宠物</button>
+                <button class="quick-btn" onclick="sendQuick('我要出差3天，帮我找个保姆')">🏠 保姆</button>
+                <button class="quick-btn" onclick="sendQuick('推荐望京附近可以带狗的餐厅')">🗺️ 餐厅</button>
+                <button class="quick-btn" onclick="sendQuick('带旺财去望京玩，规划下午的行程')">📅 行程</button>
+                <button class="quick-btn" onclick="sendQuick('我家猫不舒服，呕吐')">🏥 医疗</button>
+                <button class="quick-btn" onclick="sendQuick('查看我的历史订单')">📦 订单</button>
+                <button class="quick-btn" onclick="sendQuick('我家猫粮快没了')">🛒 补货</button>
+            </div>
+            
+            <!-- 输入区 -->
+            <div class="input-area">
+                <input type="file" id="imageInput" accept="image/*" style="display:none" onchange="handleImageUpload(event)">
+                <textarea id="input" rows="1" placeholder="输入消息..." onkeydown="handleKey(event)"></textarea>
+                <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
+            </div>
+            <div class="status" id="status">已连接</div>
+        </main>
+    </div>
+
+    <script src="/static/app.js?v=2.1"></script>
+</body>
+</html>

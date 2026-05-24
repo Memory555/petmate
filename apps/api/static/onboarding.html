@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PetMate - 首次设置</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #fff5eb 0%, #fff 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            max-width: 560px;
+            width: 90%;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 10px 40px rgba(255, 149, 0, 0.15);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #ff9500 0%, #ff6b00 100%);
+            padding: 36px 24px;
+            text-align: center;
+            color: white;
+        }
+        
+        .header .logo { font-size: 56px; margin-bottom: 12px; }
+        .header h1 { font-size: 26px; font-weight: 600; margin-bottom: 6px; }
+        .header p { opacity: 0.9; font-size: 15px; }
+        
+        .steps {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            padding: 16px;
+            background: #fff5eb;
+        }
+        
+        .step-dot {
+            width: 10px; height: 10px; border-radius: 50%;
+            background: #ddd; transition: all 0.3s;
+        }
+        .step-dot.active { background: #ff9500; transform: scale(1.2); }
+        .step-dot.done { background: #4caf50; }
+        
+        .content { padding: 28px 24px; min-height: 320px; }
+        .step { display: none; animation: fadeIn 0.3s ease; }
+        .step.active { display: block; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .step h2 { font-size: 22px; color: #333; margin-bottom: 12px; text-align: center; }
+        .step p { color: #666; text-align: center; margin-bottom: 20px; line-height: 1.6; font-size: 14px; }
+        
+        /* 用户选择卡片 */
+        .user-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+            max-height: 320px;
+            overflow-y: auto;
+        }
+        
+        .user-card {
+            border: 2px solid #eee;
+            border-radius: 12px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .user-card:hover { border-color: #ff9500; background: #fff8f0; }
+        .user-card.selected { border-color: #ff9500; background: #fff3e0; }
+        .user-card.selected::after {
+            content: '✓'; position: absolute; top: 8px; right: 10px;
+            background: #ff9500; color: white; width: 20px; height: 20px;
+            border-radius: 50%; display: flex; align-items: center;
+            justify-content: center; font-size: 12px; font-weight: bold;
+        }
+        
+        .user-card .uc-name { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+        .user-card .uc-addr { font-size: 12px; color: #999; margin-bottom: 6px; }
+        .user-card .uc-pets { display: flex; gap: 4px; flex-wrap: wrap; }
+        .user-card .uc-pet-tag {
+            font-size: 11px; padding: 2px 8px; border-radius: 10px;
+            background: #fff3e0; color: #e65100;
+        }
+        
+        /* 宠物确认区 */
+        .pet-confirm {
+            background: #f8f9fa; border-radius: 12px; padding: 14px;
+            margin-bottom: 16px;
+        }
+        .pet-confirm h3 { font-size: 14px; color: #333; margin-bottom: 10px; }
+        .pet-item {
+            display: flex; align-items: center; gap: 10px;
+            padding: 8px 0; border-bottom: 1px solid #eee;
+        }
+        .pet-item:last-child { border-bottom: none; }
+        .pet-item .pi-avatar {
+            width: 36px; height: 36px; border-radius: 50%;
+            background: linear-gradient(135deg, #ff9500, #ff6b00);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+        }
+        .pet-item .pi-info { flex: 1; }
+        .pet-item .pi-name { font-weight: 600; font-size: 14px; }
+        .pet-item .pi-detail { font-size: 12px; color: #999; }
+        
+        .feature-list {
+            list-style: none; margin-bottom: 20px;
+        }
+        .feature-list li {
+            padding: 10px 14px; background: #f8f9fa; border-radius: 10px;
+            margin-bottom: 6px; display: flex; align-items: center;
+            gap: 10px; font-size: 14px;
+        }
+        .feature-list .icon { font-size: 22px; }
+        
+        .btn-group { display: flex; gap: 12px; margin-top: 20px; }
+        .btn {
+            flex: 1; padding: 13px 24px; border: none; border-radius: 12px;
+            font-size: 15px; font-weight: 500; cursor: pointer; transition: all 0.2s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #ff9500 0%, #ff6b00 100%);
+            color: white;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(255, 149, 0, 0.3); }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+        .btn-secondary { background: #f0f0f0; color: #666; }
+        .btn-secondary:hover { background: #e0e0e0; }
+        
+        .success-icon { font-size: 72px; text-align: center; margin-bottom: 12px; }
+        .skip-link { text-align: center; margin-top: 14px; }
+        .skip-link a { color: #999; text-decoration: none; font-size: 13px; }
+        .skip-link a:hover { color: #ff9500; }
+        
+        @media (max-width: 480px) {
+            .container { width: 100%; border-radius: 0; }
+            .header { padding: 28px 18px; }
+            .content { padding: 20px 18px; }
+            .user-cards { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🐾</div>
+            <h1>PetMate</h1>
+            <p>您的 AI 宠物管家</p>
+        </div>
+        
+        <div class="steps">
+            <div class="step-dot active" id="dot1"></div>
+            <div class="step-dot" id="dot2"></div>
+            <div class="step-dot" id="dot3"></div>
+        </div>
+        
+        <div class="content">
+            <!-- Step 1: 选择用户 -->
+            <div class="step active" id="step1">
+                <h2>选择您的身份</h2>
+                <p>选择一位演示用户开始体验，不同用户有不同的宠物和场景</p>
+                
+                <div class="user-cards" id="userCards">
+                    <!-- JS 动态填充 -->
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn btn-primary" id="step1Next" onclick="goToStep(2)" disabled>下一步 →</button>
+                </div>
+            </div>
+            
+            <!-- Step 2: 确认宠物 -->
+            <div class="step" id="step2">
+                <h2>您的宠物</h2>
+                <p>以下是您名下的宠物信息，确认后即可开始体验</p>
+                
+                <div class="pet-confirm" id="petConfirm">
+                    <!-- JS 动态填充 -->
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn btn-secondary" onclick="goToStep(1)">← 返回</button>
+                    <button class="btn btn-primary" onclick="goToStep(3)">确认，开始体验 →</button>
+                </div>
+                
+                <div class="skip-link">
+                    <a href="#" onclick="goToStep(3); return false;">跳过，使用默认用户</a>
+                </div>
+            </div>
+            
+            <!-- Step 3: 完成 -->
+            <div class="step" id="step3">
+                <div class="success-icon">🎉</div>
+                <h2>设置完成！</h2>
+                <p id="welcomeMsg">现在就试试和 CatPaw 聊天吧</p>
+                
+                <ul class="feature-list">
+                    <li>
+                        <span class="icon">💬</span>
+                        <span>说"查看我的宠物"管理档案</span>
+                    </li>
+                    <li>
+                        <span class="icon">🏠</span>
+                        <span>说"我要出差3天"预约保姆</span>
+                    </li>
+                    <li>
+                        <span class="icon">🗺️</span>
+                        <span>说"推荐望京附近可以带狗的餐厅"</span>
+                    </li>
+                    <li>
+                        <span class="icon">🚕</span>
+                        <span>说"帮我叫个宠物打车"预约出行</span>
+                    </li>
+                </ul>
+                
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="startChat()">开始聊天 🐾</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 演示用户数据
+        const DEMO_USERS = [
+            {
+                id: "00000000-0000-0000-0000-000000000001",
+                name: "小明",
+                address: "朝阳区望京",
+                pets: [
+                    { name: "柴米", species: "cat", breed: "英国短毛猫", weight: "4.5kg", emoji: "🐱" },
+                    { name: "旺财", species: "dog", breed: "柯基", weight: "12.5kg", emoji: "🐶" },
+                    { name: "团子", species: "cat", breed: "橘猫", weight: "6.8kg", emoji: "🐱" },
+                ]
+            },
+            {
+                id: "00000000-0000-0000-0000-000000000002",
+                name: "张三",
+                address: "海淀区中关村",
+                pets: [
+                    { name: "小白", species: "cat", breed: "布偶猫", weight: "5.2kg", emoji: "🐱" },
+                    { name: "大黄", species: "dog", breed: "金毛", weight: "28kg", emoji: "🐶" },
+                    { name: "雪球", species: "cat", breed: "暹罗猫", weight: "3.6kg", emoji: "🐱" },
+                ]
+            },
+            {
+                id: "00000000-0000-0000-0000-000000000003",
+                name: "李四",
+                address: "朝阳区三里屯",
+                pets: [
+                    { name: "豆豆", species: "dog", breed: "泰迪", weight: "5kg", emoji: "🐶" },
+                    { name: "皮皮", species: "dog", breed: "哈士奇", weight: "22kg", emoji: "🐶" },
+                ]
+            },
+            {
+                id: "00000000-0000-0000-0000-000000000004",
+                name: "王五",
+                address: "东城区王府井",
+                pets: [
+                    { name: "花花", species: "cat", breed: "美短虎斑", weight: "4.8kg", emoji: "🐱" },
+                    { name: "阿宝", species: "dog", breed: "拉布拉多", weight: "32kg", emoji: "🐶" },
+                    { name: "小黑", species: "cat", breed: "孟买猫", weight: "4.2kg", emoji: "🐱" },
+                ]
+            },
+            {
+                id: "00000000-0000-0000-0000-000000000005",
+                name: "赵六",
+                address: "西城区西单",
+                pets: [
+                    { name: "咪咪", species: "cat", breed: "波斯猫", weight: "3.8kg", emoji: "🐱" },
+                    { name: "球球", species: "dog", breed: "博美", weight: "3.2kg", emoji: "🐶" },
+                ]
+            },
+            {
+                id: "00000000-0000-0000-0000-000000000006",
+                name: "小芳",
+                address: "朝阳区国贸",
+                pets: [
+                    { name: "Lucky", species: "dog", breed: "边牧", weight: "18kg", emoji: "🐶" },
+                    { name: "奶茶", species: "cat", breed: "加菲猫", weight: "5kg", emoji: "🐱" },
+                    { name: "芒果", species: "cat", breed: "英短蓝猫", weight: "4kg", emoji: "🐱" },
+                ]
+            },
+            {
+                id: "00000000-0000-0000-0000-000000000007",
+                name: "大伟",
+                address: "丰台区丽泽",
+                pets: [
+                    { name: "大壮", species: "dog", breed: "德牧", weight: "35kg", emoji: "🐶" },
+                    { name: "布丁", species: "cat", breed: "英短金渐层", weight: "4.3kg", emoji: "🐱" },
+                ]
+            },
+            {
+                id: "00000000-0000-0000-0000-000000000008",
+                name: "晓红",
+                address: "通州区万达",
+                pets: [
+                    { name: "可乐", species: "dog", breed: "萨摩耶", weight: "20kg", emoji: "🐶" },
+                    { name: "饼干", species: "dog", breed: "法斗", weight: "10.5kg", emoji: "🐶" },
+                ]
+            },
+        ];
+        
+        let currentStep = 1;
+        let selectedUserId = null;
+        let selectedUser = null;
+        
+        // 渲染用户选择卡片
+        function renderUserCards() {
+            const container = document.getElementById('userCards');
+            container.innerHTML = DEMO_USERS.map(u => `
+                <div class="user-card" data-uid="${u.id}" onclick="selectUser('${u.id}')">
+                    <div class="uc-name">${u.name}</div>
+                    <div class="uc-addr">📍 ${u.address}</div>
+                    <div class="uc-pets">
+                        ${u.pets.map(p => `<span class="uc-pet-tag">${p.emoji} ${p.name}</span>`).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function selectUser(uid) {
+            selectedUserId = uid;
+            selectedUser = DEMO_USERS.find(u => u.id === uid);
+            
+            // 更新UI
+            document.querySelectorAll('.user-card').forEach(c => c.classList.remove('selected'));
+            document.querySelector(`.user-card[data-uid="${uid}"]`).classList.add('selected');
+            document.getElementById('step1Next').disabled = false;
+        }
+        
+        function goToStep(step) {
+            // 隐藏当前步骤
+            document.getElementById(`step${currentStep}`).classList.remove('active');
+            document.getElementById(`dot${currentStep}`).classList.remove('active');
+            if (step > currentStep) {
+                document.getElementById(`dot${currentStep}`).classList.add('done');
+            }
+            
+            // Step2: 填充宠物信息
+            if (step === 2 && selectedUser) {
+                renderPetConfirm();
+            }
+            
+            // Step3: 更新欢迎语
+            if (step === 3 && selectedUser) {
+                document.getElementById('welcomeMsg').textContent = 
+                    `${selectedUser.name}，欢迎使用 PetMate！您有 ${selectedUser.pets.length} 只毛孩子`;
+            }
+            
+            currentStep = step;
+            document.getElementById(`step${currentStep}`).classList.add('active');
+            document.getElementById(`dot${currentStep}`).classList.add('active');
+        }
+        
+        function renderPetConfirm() {
+            const container = document.getElementById('petConfirm');
+            if (!selectedUser) {
+                container.innerHTML = '<p style="color:#999;">未选择用户，将使用默认用户</p>';
+                return;
+            }
+            container.innerHTML = `<h3>${selectedUser.name} 的宠物（${selectedUser.pets.length}只）</h3>` +
+                selectedUser.pets.map(p => `
+                    <div class="pet-item">
+                        <div class="pi-avatar">${p.emoji}</div>
+                        <div class="pi-info">
+                            <div class="pi-name">${p.name}</div>
+                            <div class="pi-detail">${p.breed} · ${p.weight}</div>
+                        </div>
+                    </div>
+                `).join('');
+        }
+        
+        function startChat() {
+            // 保存选择的用户ID
+            if (selectedUserId) {
+                localStorage.setItem('petmate_user_id', selectedUserId);
+                localStorage.setItem('petmate_user_name', selectedUser ? selectedUser.name : '');
+            }
+            localStorage.setItem('onboarding_done', 'true');
+            // 清除旧会话
+            localStorage.removeItem('petmate_session');
+            localStorage.removeItem('petmate_session_id');
+            window.location.href = '/';
+        }
+        
+        // 检查是否已完成引导
+        if (localStorage.getItem('onboarding_done') === 'true') {
+            window.location.href = '/';
+        }
+        
+        // 初始化
+        renderUserCards();
+    </script>
+</body>
+</html>
